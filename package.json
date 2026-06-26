@@ -1,0 +1,9 @@
+{
+  "name": "easygold-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "EASY GOLD Paid Social Dashboard documentation site",
+  "scripts": {
+    "dev": "npx serve ."
+  }
+}

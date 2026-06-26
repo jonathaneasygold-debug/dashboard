@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EASY GOLD — Paid Social Dashboard | Read Me</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg:         #F7F5F2;
+    --surface:    #FFFFFF;
+    --card:       #FFFFFF;
+    --border:     #E2DDD8;
+    --gold:       #8A6C00;
+    --gold-dim:   #B8941A;
+    --gold-glow:  rgba(180,140,20,0.10);
+    --text:       #2C2A28;
+    --muted:      #7A736A;
+    --accent-teal:#1A7A82;
+    --pill-bg:    #EEF0F5;
+    --mono:       'JetBrains Mono', monospace;
+    --sans:       'Inter', system-ui, sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.65;
+    min-height: 100vh;
+    padding: 0 0 80px;
+  }
+
+  .masthead {
+    background: linear-gradient(135deg, #FDF8EE 0%, #EEF3FF 60%, #FDF8EE 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 48px 40px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .masthead::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(180,140,20,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .masthead-inner { max-width: 900px; margin: 0 auto; position: relative; }
+
+  .badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #6B4F00;
+    background: #FDF3D0;
+    border: 1px solid #D4B84A;
+    border-radius: 4px;
+    padding: 3px 10px;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-size: 32px;
+    font-weight: 700;
+    color: #1A1712;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin-bottom: 12px;
+  }
+  h1 span { color: var(--gold); }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 640px;
+  }
+
+  .meta-pills {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+  }
+  .pill {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+  .pill strong { color: var(--text); font-weight: 500; }
+
+  .toc-wrap {
+    max-width: 900px;
+    margin: 40px auto 0;
+    padding: 0 40px;
+  }
+  .toc {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px 28px;
+  }
+  .toc-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 6px 24px;
+  }
+  .toc a {
+    color: var(--text);
+    text-decoration: none;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    transition: color 0.15s;
+  }
+  .toc a:hover { color: var(--gold); }
+  .toc-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--gold-dim);
+    min-width: 22px;
+  }
+
+  .content { max-width: 900px; margin: 0 auto; padding: 48px 40px 0; }
+
+  .section {
+    margin-bottom: 56px;
+    scroll-margin-top: 24px;
+  }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .section-num {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: #6B4F00;
+    background: #FDF3D0;
+    border: 1px solid #D4B84A;
+    border-radius: 4px;
+    padding: 2px 8px;
+    white-space: nowrap;
+  }
+  h2 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #1A1712;
+    letter-spacing: -0.01em;
+  }
+
+  .card-table {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .card-row {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-row:last-child { border-bottom: none; }
+  .card-key {
+    padding: 14px 18px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #6B4F00;
+    background: #FDF8EE;
+    border-right: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    letter-spacing: 0.01em;
+  }
+  .card-val {
+    padding: 14px 18px;
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .card-val code {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #1A6870;
+    background: #EBF8F9;
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+  .card-val .formula {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #1A6870;
+    background: #EBF8F9;
+    border: 1px solid #B8E4E8;
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-top: 6px;
+    display: block;
+    line-height: 1.7;
+  }
+
+  .card-row.alt .card-key { background: #F5F3F0; }
+  .card-row.alt .card-val { background: #FAFAF8; }
+
+  .score-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .score-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .score-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .score-card.w30::after { background: linear-gradient(90deg, #9B8FD4, transparent); }
+  .score-card.w40::after { background: linear-gradient(90deg, #B8941A, transparent); }
+  .score-card.w20::after { background: linear-gradient(90deg, #2A9BA8, transparent); }
+  .score-card.w10::after { background: linear-gradient(90deg, #C45E78, transparent); }
+
+  .score-weight {
+    font-family: var(--mono);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .score-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+  .score-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+  .score-desc code {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: #1A6870;
+    background: #EBF8F9;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+
+  .grade-bar {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    display: flex;
+    overflow: hidden;
+  }
+  .grade-seg {
+    flex: 1;
+    text-align: center;
+    padding: 12px 8px;
+    font-size: 12px;
+    border-right: 1px solid var(--border);
+  }
+  .grade-seg:last-child { border-right: none; }
+  .grade-letter {
+    font-size: 20px;
+    font-weight: 700;
+    display: block;
+    margin-bottom: 2px;
+  }
+  .grade-seg.a .grade-letter { color: #1D8348; }
+  .grade-seg.b .grade-letter { color: #28A863; }
+  .grade-seg.c .grade-letter { color: #B07D00; }
+  .grade-seg.d .grade-letter { color: #C05A00; }
+  .grade-seg.f .grade-letter { color: #B02020; }
+  .grade-range { color: var(--muted); font-family: var(--mono); font-size: 11px; }
+
+  .sheet-list { display: flex; flex-direction: column; gap: 8px; }
+  .sheet-item {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+  .sheet-name {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: #6B4F00;
+  }
+  .sheet-desc { font-size: 13px; color: var(--text); line-height: 1.55; }
+
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 10px;
+  }
+  .metric-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+  }
+  .metric-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .metric-formula {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: #1A6870;
+    background: #EBF8F9;
+    border-radius: 4px;
+    padding: 5px 8px;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .metric-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  .change-table {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .change-row {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    border-bottom: 1px solid var(--border);
+  }
+  .change-row:last-child { border-bottom: none; }
+  .change-period {
+    padding: 14px 16px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: #6B4F00;
+    background: #FDF8EE;
+    border-right: 1px solid var(--border);
+  }
+  .change-detail {
+    padding: 14px 18px;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .change-detail code {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #1A6870;
+    background: #EBF8F9;
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  .note-list { display: flex; flex-direction: column; gap: 10px; }
+  .note-item {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-left: 3px solid #B8941A;
+    border-radius: 0 8px 8px 0;
+    padding: 14px 18px;
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  .note-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #6B4F00;
+  }
+  .note-text { font-size: 13px; color: var(--text); line-height: 1.6; }
+
+  .naming-visual {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    margin-bottom: 14px;
+  }
+  .naming-example {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: #2C2A28;
+    background: #F5F3EE;
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    letter-spacing: 0.01em;
+  }
+  .naming-parts {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .np {
+    padding: 4px 10px;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    text-align: center;
+  }
+  .np-val { font-weight: 700; }
+  .np-label { font-size: 10px; color: var(--muted); font-weight: 400; }
+  .np.month  { background: #EEEAF8; color: #5B52A8; }
+  .np.code   { background: #FDF3D0; color: #7A5C00; }
+  .np.sep    { color: #C0B8B0; font-size: 16px; padding: 4px 2px; align-self: center; }
+  .np.cre    { background: #D8F4F6; color: #1A6870; }
+  .np.obj    { background: #FCE4EC; color: #A0304C; }
+  .np.topic  { background: #E3F5E8; color: #1D6E38; }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 0 0 56px;
+  }
+
+  @media print {
+    body { background: #fff; color: #000; }
+  }
+
+  @media (max-width: 640px) {
+    .masthead { padding: 32px 20px; }
+    .content, .toc-wrap { padding-left: 20px; padding-right: 20px; }
+    .card-row, .sheet-item, .note-item { grid-template-columns: 1fr; }
+    .card-key { border-right: none; border-bottom: 1px solid var(--border); }
+    .score-grid { grid-template-columns: 1fr; }
+    .metric-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="masthead-inner">
+    <div class="badge">Dashboard Documentation</div>
+    <h1>EASY GOLD<br><span>Paid Social Dashboard</span> — Read Me</h1>
+    <p class="subtitle">Everything you need to know about each section, what the numbers mean, and how every score and formula is calculated.</p>
+    <div class="meta-pills">
+      <div class="pill">Platform: <strong>Meta Ads</strong></div>
+      <div class="pill">Account: <strong>USD_RBD_Easy Gold</strong></div>
+      <div class="pill">Currency: <strong>USD</strong></div>
+      <div class="pill">Refresh: <strong>Daily 08:00</strong></div>
+      <div class="pill">Company: <strong>EASY GOLD (Fintech)</strong></div>
+    </div>
+  </div>
+</div>
+
+<div class="toc-wrap">
+  <div class="toc">
+    <div class="toc-title">Contents</div>
+    <div class="toc-grid">
+      <a href="#s1"><span class="toc-num">01</span> Dashboard Overview</a>
+      <a href="#s2"><span class="toc-num">02</span> Sheet Guide</a>
+      <a href="#s3"><span class="toc-num">03</span> Overall Score</a>
+      <a href="#s4"><span class="toc-num">04</span> Cost Efficiency Index</a>
+      <a href="#s5"><span class="toc-num">05</span> Key Metrics & Formulas</a>
+      <a href="#s6"><span class="toc-num">06</span> WoW / MoM / QoQ Changes</a>
+      <a href="#s7"><span class="toc-num">07</span> Top 5 Campaigns</a>
+      <a href="#s8"><span class="toc-num">08</span> Budget vs Actual</a>
+      <a href="#s9"><span class="toc-num">09</span> Year-to-Date Metrics</a>
+      <a href="#s10"><span class="toc-num">10</span> Google Ads Section</a>
+      <a href="#s11"><span class="toc-num">11</span> Audience Breakdown</a>
+      <a href="#s12"><span class="toc-num">12</span> Campaign Naming Convention</a>
+      <a href="#s13"><span class="toc-num">13</span> Notes & Known Limitations</a>
+    </div>
+  </div>
+</div>
+
+<div class="content">
+
+  <div class="section" id="s1">
+    <div class="section-label">
+      <span class="section-num">01</span>
+      <h2>Dashboard Overview</h2>
+    </div>
+    <div class="card-table">
+      <div class="card-row">
+        <div class="card-key">Purpose</div>
+        <div class="card-val">Tracks Meta Ads (and Google Ads) performance for the EASY GOLD GC account, updated daily at 08:00. It gives a quick health score, cost efficiency benchmarks, and WoW / MoM / QoQ volume trends so the team can spot wins and problems without digging through raw exports.</div>
+      </div>
+      <div class="card-row alt">
+        <div class="card-key">Primary Ad Account</div>
+        <div class="card-val"><code>USD_RBD_Easy Gold</code> (Meta) — all spend figures are in USD.</div>
+      </div>
+      <div class="card-row">
+        <div class="card-key">Auto-refresh cadence</div>
+        <div class="card-val">Timestamps on each sheet header show the last pull time (e.g. "Last updated 2026-06-26 08:00"). Raw data sheets are replaced on each sync; calculated sheets update automatically via formulas.</div>
+      </div>
+      <div class="card-row alt">
+        <div class="card-key">Who this is for</div>
+        <div class="card-val">Marketing managers, campaign leads, and performance reviewers at EASY GOLD. The Dashboard tab is the primary view; raw data tabs support deeper investigation.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="s2">
+    <div class="section-label">
+      <span class="section-num">02</span>
+      <h2>Sheet Guide</h2>
+    </div>
+    <div class="sheet-list">
+      <div class="sheet-item">
+        <div class="sheet-name">Meta Ads Dashboard</div>
+        <div class="sheet-desc">Mini summary card. Shows weekly budget vs actual spend and a quick WoW change for the current and prior week. The ⬆️/⬇️ arrows auto-format based on the % change sign.</div>
+      </div>
+      <div class="sheet-item">
+        <div class="sheet-name">Dashboard (main)</div>
+        <div class="sheet-desc">The central view. Contains the Overall Score, YTD totals, Top 5 Campaigns, Cost Efficiency Index, and full WoW / MoM / QoQ breakdowns. Most stakeholders only need this tab.</div>
+      </div>
+      <div class="sheet-item">
+        <div class="sheet-name">GC Meta Ads Raw Data (2026)</div>
+        <div class="sheet-desc">Row-level export of every Meta campaign: spend, impressions, reach, clicks, thruplays, post engagements, frequency, CPM, CPR, CPE, CPC, and cost per thruplay. One row = one campaign–month period.</div>
+      </div>
+      <div class="sheet-item">
+        <div class="sheet-name">WoW</div>
+        <div class="sheet-desc">Pivot tables (by day of week) for each metric — Spend, Reach, Impressions, Clicks, Thruplays, Post Engagements, and all Cost-per metrics — broken into calendar weeks. Feeds the WoW section on the Dashboard.</div>
+      </div>
+      <div class="sheet-item">
+        <div class="sheet-name">MoM</div>
+        <div class="sheet-desc">Same structure as WoW but grouped by month. Also holds the scoring engine, CEI trend, and MoM/QoQ comparison tables that feed the Dashboard score card.</div>
+      </div>
+      <div class="sheet-item">
+        <div class="sheet-name">Meta WoW Comparison</div>
+        <div class="sheet-desc">Extended daily-level view for Reach, Clicks, Thruplays, Spend, and Post Engagements going back to W1 of the year. Used for the 49-week comparison charts.</div>
+      </div>
+      <div class="sheet-item">
+        <div class="sheet-name">Google Ads WoW</div>
+        <div class="sheet-desc">Weekly Google Ads summary: Spend, Clicks, Impressions, Interactions, Downloads, Conversions, CPC, CPM, CPI, CPD, CP Conv. WoW % change shown below each column.</div>
+      </div>
+      <div class="sheet-item">
+        <div class="sheet-name">GC Google Ads Raw Data (2026)</div>
+        <div class="sheet-desc">Row-level Google Ads campaign export: budget, impressions, interactions, engagements, conversions, CPV, CPE, CPM, cost. Includes campaign status (Active, Ended, Eligible).</div>
+      </div>
+      <div class="sheet-item">
+        <div class="sheet-name">GC Meta Age and Gender</div>
+        <div class="sheet-desc">Audience breakdown of every campaign by age bucket (18–24, 25–34, 35–44, 45–54, 55–64, 65+) and gender. Includes Reach, Impressions, Clicks, CPC, and Spend per segment.</div>
+      </div>
+      <div class="sheet-item">
+        <div class="sheet-name">_Snapshots / _Helper</div>
+        <div class="sheet-desc">Backend support sheets used for formula anchoring and periodic data captures. <strong style="color:#B03000">Do not edit.</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="s3">
+    <div class="section-label">
+      <span class="section-num">03</span>
+      <h2>Overall Score</h2>
+    </div>
+    <p style="color:var(--muted); font-size:13px; margin-bottom:20px;">A single 0–100 composite health number for the current month's Meta Ads performance vs the prior month. The score and grade live at the top of the Dashboard tab.</p>
+    <div class="score-grid">
+      <div class="score-card w40">
+        <div class="score-weight">40%</div>
+        <div class="score-name">CPM</div>
+        <div class="score-desc">MoM % change in Cost per 1,000 Impressions. Lower CPM = better, so a <em>falling</em> CPM scores higher.<br><br>
+          <code>&gt; −10%</code> → 100 &nbsp;|&nbsp; <code>−5 to −10%</code> → 75 &nbsp;|&nbsp; <code>0 to −5%</code> → 50 &nbsp;|&nbsp; <code>0 to +5%</code> → 25 &nbsp;|&nbsp; <code>&gt; +5%</code> → 0
+        </div>
+      </div>
+      <div class="score-card w30">
+        <div class="score-weight">30%</div>
+        <div class="score-name">Impressions</div>
+        <div class="score-desc">MoM % change in total impressions (current month avg vs prior month avg).<br><br>
+          <code>&gt; +10%</code> → 100 &nbsp;|&nbsp; <code>+5 to +10%</code> → 75 &nbsp;|&nbsp; <code>0 to +5%</code> → 50 &nbsp;|&nbsp; <code>−5 to 0%</code> → 25 &nbsp;|&nbsp; <code>&lt; −5%</code> → 0
+        </div>
+      </div>
+      <div class="score-card w20">
+        <div class="score-weight">20%</div>
+        <div class="score-name">Engagement</div>
+        <div class="score-desc">MoM % change in total Post Engagements. Same scoring thresholds as Impressions — more engagement month-on-month = higher score.</div>
+      </div>
+      <div class="score-card w10">
+        <div class="score-weight">10%</div>
+        <div class="score-name">Frequency</div>
+        <div class="score-desc">Evaluated against a healthy benchmark range, not MoM change. Within range → 100. Out of range → 0 (🔴 flag shown). Frequency above threshold signals audience fatigue.</div>
+      </div>
+    </div>
+    <div class="card-table" style="margin-bottom:16px;">
+      <div class="card-row">
+        <div class="card-key">Total Score formula</div>
+        <div class="card-val">
+          <span class="formula">= (CPM × 0.40) + (Impressions × 0.30) + (Engagement × 0.20) + (Frequency × 0.10)</span>
+        </div>
+      </div>
+      <div class="card-row alt">
+        <div class="card-key">Averages used</div>
+        <div class="card-val">Scores compare the <strong>current month-to-date average daily performance</strong> vs the same proportional number of days in the prior month. Scores stabilise by end of month.</div>
+      </div>
+    </div>
+    <div class="grade-bar">
+      <div class="grade-seg a"><span class="grade-letter">A</span><span class="grade-range">≥ 80</span></div>
+      <div class="grade-seg b"><span class="grade-letter">B</span><span class="grade-range">60–79</span></div>
+      <div class="grade-seg c"><span class="grade-letter">C</span><span class="grade-range">40–59</span></div>
+      <div class="grade-seg d"><span class="grade-letter">D</span><span class="grade-range">20–39</span></div>
+      <div class="grade-seg f"><span class="grade-letter">F</span><span class="grade-range">≤ 20</span></div>
+    </div>
+  </div>
+
+  <div class="section" id="s4">
+    <div class="section-label">
+      <span class="section-num">04</span>
+      <h2>Cost Efficiency Index (CEI)</h2>
+    </div>
+    <div class="card-table">
+      <div class="card-row">
+        <div class="card-key">What it measures</div>
+        <div class="card-val">How efficiently budget is being deployed. Higher = better.</div>
+      </div>
+      <div class="card-row alt">
+        <div class="card-key">Formula</div>
+        <div class="card-val">
+          <span class="formula">CEI = (Budget ÷ Actual Spend) × 100</span>
+          CEI of 100 = spent exactly to budget. Above 100 = under-spent vs plan. Below 100 = overspent vs plan.
+        </div>
+      </div>
+      <div class="card-row">
+        <div class="card-key">Where it appears</div>
+        <div class="card-val">Dashboard tab (current month) and the MoM sheet (monthly trend bar chart, Jan–Dec).</div>
+      </div>
+      <div class="card-row alt">
+        <div class="card-key">MoM CEI change</div>
+        <div class="card-val">
+          <span class="formula">= (Current Month CEI − Prior Month CEI) ÷ Prior Month CEI</span>
+          Shown as a % with ▲/▼ on the Dashboard. A falling CEI means less efficiency vs last month.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="s5">
+    <div class="section-label">
+      <span class="section-num">05</span>
+      <h2>Key Metrics — Definitions &amp; Formulas</h2>
+    </div>
+    <div class="metric-grid">
+      <div class="metric-card">
+        <div class="metric-name">CPM — Cost per 1,000 Impressions</div>
+        <span class="metric-formula">= (Amount Spent ÷ Impressions) × 1,000</span>
+        <div class="metric-desc">What you pay for 1,000 ad views. The primary efficiency metric — lower is better. Carries 40% of the Overall Score.</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-name">CP Reach — Cost per 1,000 Reached</div>
+        <span class="metric-formula">= (Amount Spent ÷ Reach) × 1,000</span>
+        <div class="metric-desc">Similar to CPM but based on unique accounts reached. Higher than CPM when frequency &gt; 1.</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-name">CPC — Cost per Click</div>
+        <span class="metric-formula">= Amount Spent ÷ Clicks (all)</span>
+        <div class="metric-desc">Average cost per any click — link clicks, reactions, comments, shares, page likes.</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-name">Cost per Thruplay</div>
+        <span class="metric-formula">= Amount Spent ÷ ThruPlays</span>
+        <div class="metric-desc">Cost per video view ≥ 15 seconds. Video campaigns only; blank for non-video.</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-name">CPE — Cost per Post Engagement</div>
+        <span class="metric-formula">= Amount Spent ÷ Post Engagements</span>
+        <div class="metric-desc">Cost per any interaction: likes, comments, shares, saves, link clicks, video plays.</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-name">Frequency</div>
+        <span class="metric-formula">= Impressions ÷ Reach</span>
+        <div class="metric-desc">Average number of times each person saw the ad. 🔴 flag when above healthy threshold — signals audience fatigue.</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-name">Reach</div>
+        <span class="metric-formula">Unique accounts that saw the ad ≥ once</span>
+        <div class="metric-desc">Unduplicated within a campaign. Can double-count across campaigns — YTD reach is directional only.</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-name">Impressions</div>
+        <span class="metric-formula">Total ad views (not deduplicated)</span>
+        <div class="metric-desc">Same person seeing the ad 5 times = 5 impressions. Always ≥ Reach.</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-name">ThruPlays</div>
+        <span class="metric-formula">Video views ≥ 15s or full duration</span>
+        <div class="metric-desc">Meta's video completion proxy. Key signal for video creative quality.</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-name">Post Engagements</div>
+        <span class="metric-formula">All interactions on the post</span>
+        <div class="metric-desc">Likes, comments, shares, saves, link clicks, video plays. Carries 20% of the Overall Score.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="s6">
+    <div class="section-label">
+      <span class="section-num">06</span>
+      <h2>WoW / MoM / QoQ — Change Calculations</h2>
+    </div>
+    <div class="change-table">
+      <div class="change-row">
+        <div class="change-period">WoW</div>
+        <div class="change-detail">
+          <code>= (Current Week − Prior Week) ÷ Prior Week</code><br>
+          Weeks run Sun–Sat. Displayed with ▲/▼. First visible week shows blank. WoW Average Growth is the rolling mean of all WoW % changes year-to-date.
+        </div>
+      </div>
+      <div class="change-row">
+        <div class="change-period">MoM</div>
+        <div class="change-detail">
+          <code>= (Current Month − Prior Month) ÷ Prior Month</code><br>
+          Current month shown as month-to-date; prior month uses full actuals. The Overall Score uses a day-proportional average, not the raw monthly total.
+        </div>
+      </div>
+      <div class="change-row">
+        <div class="change-period">QoQ</div>
+        <div class="change-detail">
+          <code>= (Current Quarter − Prior Quarter) ÷ Prior Quarter</code><br>
+          Q1 = Jan–Mar, Q2 = Apr–Jun, Q3 = Jul–Sep, Q4 = Oct–Dec. Q4 2025 data absent → Q2 vs Q4 shows #DIV/0! until Q3 populates.
+        </div>
+      </div>
+      <div class="change-row">
+        <div class="change-period">WoW Avg Growth</div>
+        <div class="change-detail">Rolling average of all weekly % changes from W1 to current week. Smooths spike weeks for a cleaner trend read.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="s7">
+    <div class="section-label">
+      <span class="section-num">07</span>
+      <h2>Top 5 Performing Campaigns</h2>
+    </div>
+    <div class="card-table">
+      <div class="card-row">
+        <div class="card-key">Ranked by</div>
+        <div class="card-val">CPM — lowest cost per 1,000 impressions = most efficient reach. The 5 campaigns with the cheapest CPM in the selected month.</div>
+      </div>
+      <div class="card-row alt">
+        <div class="card-key">Data source</div>
+        <div class="card-val">GC Meta Ads Raw Data (2026), filtered to the month selected in the Dashboard dropdown. Campaigns with $0 spend are excluded.</div>
+      </div>
+      <div class="card-row">
+        <div class="card-key">Columns shown</div>
+        <div class="card-val">Campaign Name &nbsp;|&nbsp; Start Date &nbsp;|&nbsp; End Date &nbsp;|&nbsp; Spend &nbsp;|&nbsp; Impressions &nbsp;|&nbsp; CPM &nbsp;|&nbsp; Frequency</div>
+      </div>
+      <div class="card-row alt">
+        <div class="card-key">Interpretation tip</div>
+        <div class="card-val">Low CPM + high Frequency = narrow audience being over-served. Check both together before declaring a campaign the winner.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="s8">
+    <div class="section-label">
+      <span class="section-num">08</span>
+      <h2>Budget vs Actual — Weekly Spend Table</h2>
+    </div>
+    <div class="card-table">
+      <div class="card-row">
+        <div class="card-key">Budget column</div>
+        <div class="card-val">Planned weekly spend — sum of daily planned spend for that calendar week (Sun–Sat), pulled from the WoW sheet Budget section.</div>
+      </div>
+      <div class="card-row alt">
+        <div class="card-key">Actual column</div>
+        <div class="card-val">Real spend from Meta Ads Manager, aggregated from the Raw Data sheet into weekly buckets.</div>
+      </div>
+      <div class="card-row">
+        <div class="card-key">WoW Change column</div>
+        <div class="card-val">
+          <span class="formula">= (Actual This Week − Actual Last Week) ÷ Actual Last Week</span>
+          Blank for the first week. Positive = spend grew week-on-week.
+        </div>
+      </div>
+      <div class="card-row alt">
+        <div class="card-key">W25 Spend callout</div>
+        <div class="card-val">The large number shown separately on the Meta Ads Dashboard sheet is prior week's actual spend — a quick reference anchor for comparing to the current week.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="s9">
+    <div class="section-label">
+      <span class="section-num">09</span>
+      <h2>Year-to-Date Metrics</h2>
+    </div>
+    <div class="card-table">
+      <div class="card-row">
+        <div class="card-key">Total Spend YTD</div>
+        <div class="card-val">Sum of Amount Spent across all campaigns and all months in the 2026 Raw Data sheet. Includes paused and ended campaigns.</div>
+      </div>
+      <div class="card-row alt">
+        <div class="card-key">Total Impressions YTD</div>
+        <div class="card-val">Sum of Impressions across all 2026 Meta campaigns. Fully additive.</div>
+      </div>
+      <div class="card-row">
+        <div class="card-key">Total Reach YTD</div>
+        <div class="card-val"><strong style="color:#B03000;">⚠ Not deduplicated across campaigns</strong> — the same person in two campaigns counts twice. Treat as directional, not a true unique audience count.</div>
+      </div>
+      <div class="card-row alt">
+        <div class="card-key">Avg MoM increase</div>
+        <div class="card-val">Simple average of MoM % changes across all completed months in the year. Shown next to YTD Impressions and Reach.</div>
+      </div>
+      <div class="card-row">
+        <div class="card-key">vs Budget label</div>
+        <div class="card-val">Compares YTD actual spend to YTD planned budget. Positive = under plan, negative = over plan.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="s10">
+    <div class="section-label">
+      <span class="section-num">10</span>
+      <h2>Google Ads Section</h2>
+    </div>
+    <div class="card-table">
+      <div class="card-row">
+        <div class="card-key">Metrics tracked</div>
+        <div class="card-val">Spend, Clicks, Impressions, Interactions, Downloads, Conversions + cost-per equivalents: CPC, CPM, CPI, CPD, CP Conv.</div>
+      </div>
+      <div class="card-row alt">
+        <div class="card-key">WoW % formula</div>
+        <div class="card-val">
+          <span class="formula">= (Current Week − Prior Week) ÷ Prior Week</span>
+          Shown with ▼/▲ arrows on the summary row below each week column.
+        </div>
+      </div>
+      <div class="card-row">
+        <div class="card-key">Campaign statuses</div>
+        <div class="card-val"><code>Active</code> = running. <code>Ended</code> = completed. <code>Eligible (learning)</code> = recently launched, in learning phase. <code>Eligible (limited)</code> = running under budget or audience constraints.</div>
+      </div>
+      <div class="card-row alt">
+        <div class="card-key">Campaign types</div>
+        <div class="card-val">App campaigns (installs/in-app events), Video engagement, Reach/Awareness. Raw Data includes campaign IDs for cross-referencing in Google Ads Manager.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="s11">
+    <div class="section-label">
+      <span class="section-num">11</span>
+      <h2>Audience Breakdown (Age &amp; Gender)</h2>
+    </div>
+    <div class="card-table">
+      <div class="card-row">
+        <div class="card-key">What it shows</div>
+        <div class="card-val">For each campaign: spend, reach, impressions, clicks, and CPC broken down by age bucket (18–24, 25–34, 35–44, 45–54, 55–64, 65+) and gender.</div>
+      </div>
+      <div class="card-row alt">
+        <div class="card-key">Sorted by</div>
+        <div class="card-val">Amount Spent descending — highest-spend audience segments at the top.</div>
+      </div>
+      <div class="card-row">
+        <div class="card-key">How to use it</div>
+        <div class="card-val">Compare CPC across segments for the same campaign. A segment with 3× the CPC at half the volume is worth excluding or reducing bid for. Dominant segment for most campaigns: <strong>25–34, Female</strong> and <strong>25–34, Male</strong>.</div>
+      </div>
+      <div class="card-row alt">
+        <div class="card-key">Limitation</div>
+        <div class="card-val">Age and gender data reflects Meta's inference, not declared user data. Small segments (&lt; ~1,000 impressions) can have noisy CPC — filter before drawing conclusions.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="s12">
+    <div class="section-label">
+      <span class="section-num">12</span>
+      <h2>Campaign Naming Convention</h2>
+    </div>
+    <div class="naming-visual">
+      <div class="naming-example">Jun-GC__Linda__Engagement__ວັນເກີດປີນີ້ ໃຜຍັງບໍ່ມີຂອງຂວັນໃຫ້ໝູ່</div>
+      <div class="naming-parts">
+        <div class="np month"><span class="np-val">Jun</span><span class="np-label">Month</span></div>
+        <div class="np sep">-</div>
+        <div class="np code"><span class="np-val">GC</span><span class="np-label">Campaign code</span></div>
+        <div class="np sep">__</div>
+        <div class="np cre"><span class="np-val">Linda</span><span class="np-label">Creative</span></div>
+        <div class="np sep">__</div>
+        <div class="np obj"><span class="np-val">Engagement</span><span class="np-label">Objective</span></div>
+        <div class="np sep">__</div>
+        <div class="np topic"><span class="np-val">Topic / Post name</span><span class="np-label">Content</span></div>
+      </div>
+    </div>
+    <div class="card-table">
+      <div class="card-row">
+        <div class="card-key">Month prefix</div>
+        <div class="card-val">Jan / Feb / Mar / Apr / May / Jun etc. Some names include a batch code e.g. <code>GC017-26</code> = batch 17 of 2026.</div>
+      </div>
+      <div class="card-row alt">
+        <div class="card-key">Campaign Code</div>
+        <div class="card-val"><code>GC</code> = Gold Campaign. <code>GC012-26</code> = batch 12 of 2026. Batch numbers increment across campaign bursts.</div>
+      </div>
+      <div class="card-row">
+        <div class="card-key">Creative</div>
+        <div class="card-val"><code>Linda</code> = educational/engagement content. <code>Bam</code> = promotional/offer content. <code>JJ</code> = JJ creative style.</div>
+      </div>
+      <div class="card-row alt">
+        <div class="card-key">Objective</div>
+        <div class="card-val"><code>Engagement</code> = optimised for post interactions. <code>Awareness</code> = optimised for reach. Majority of GC campaigns run as Engagement.</div>
+      </div>
+      <div class="card-row">
+        <div class="card-key">Topic / Post name</div>
+        <div class="card-val">The content topic, usually in Lao script — maps directly to the social post being boosted. Includes KYC tutorials, gold price education, app features, and contests.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="s13">
+    <div class="section-label">
+      <span class="section-num">13</span>
+      <h2>Notes &amp; Known Limitations</h2>
+    </div>
+    <div class="note-list">
+      <div class="note-item">
+        <div class="note-label">Reach is not additive</div>
+        <div class="note-text">Summing Reach across campaigns double-counts people who saw multiple ads. YTD reach is directional only — not a true unique audience count.</div>
+      </div>
+      <div class="note-item">
+        <div class="note-label">Mid-month scoring</div>
+        <div class="note-text">The Overall Score uses proportional day-count comparison so a mid-month pull is still comparable to the prior full month. Scores become more stable as the month progresses.</div>
+      </div>
+      <div class="note-item">
+        <div class="note-label">#DIV/0! in QoQ</div>
+        <div class="note-text">Q4 2025 data is not in the 2026 file, so Q2 vs Q4 QoQ shows #DIV/0!. Expected — will self-resolve when Q3 2026 data populates.</div>
+      </div>
+      <div class="note-item">
+        <div class="note-label">Google Ads gap</div>
+        <div class="note-text">Google Ads WoW currently shows W21–W25. Earlier weeks need backfilling via older campaign exports from Google Ads Manager.</div>
+      </div>
+      <div class="note-item">
+        <div class="note-label">Currency in campaign names</div>
+        <div class="note-text">Lao Kip figures in campaign names (e.g. "100,000 ກີບ") refer to prize/offer amounts in the creative — not campaign costs. All spend figures are USD.</div>
+      </div>
+      <div class="note-item">
+        <div class="note-label">Active vs Paused campaigns</div>
+        <div class="note-text">Raw Data includes both Active and Paused campaigns. Paused rows with $0 spend are safely ignored — they don't skew averages as long as CPM/CPC columns are blank rather than zero.</div>
+      </div>
+      <div class="note-item">
+        <div class="note-label">Dual-month campaign rows</div>
+        <div class="note-text">Campaigns that ran across two months appear as two separate rows (one per month). This is correct — each row reflects spend attributed to that billing month. Add them together for campaign lifetime totals.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
